@@ -13,7 +13,20 @@ Bu depo Windows başlatıcısını, kurulum kılavuzunu ve eğitim dosyalarını
 | Windows, işlemciyle analiz | Docker Desktop’ı açın. ZIP’i çıkarıp `Takip.cmd` çalıştırın. |
 | Windows, uyumlu NVIDIA ekran kartı | NVIDIA sürücüsünü ve Docker Desktop’ın WSL 2 desteğini hazırlayın. İlk kurulumda `Takip-NVIDIA.cmd` çalıştırın. |
 | Linux, işlemci veya NVIDIA | [Docker Compose kılavuzundaki](https://hub.docker.com/r/gtokmak/takip-api) CPU veya CUDA adımlarını izleyin. |
-| macOS | [Docker Desktop ve Compose kılavuzundaki](https://hub.docker.com/r/gtokmak/takip-web) CPU kurulumunu kullanın. |
+| Intel Mac | [Docker Desktop ile CPU kurulumu](https://hub.docker.com/r/gtokmak/takip-web) |
+| Apple Silicon | Kaynak paketiyle [Metal / MPS](#apple-silicon-ile-mps) veya Docker ile CPU |
+
+### Apple Silicon ile MPS
+
+Apple GPU’yu kullanmak için **TAKİP 1.3.1 kaynak paketine erişim** gerekir. Bu GitHub deposunda Windows başlatıcısı ve eğitim dosyaları bulunur. Docker Hub’daki Linux API imajı Metal’e erişemez. Kaynak paketiniz yoksa [Docker ile CPU kurulumunu](https://hub.docker.com/r/gtokmak/takip-web) kullanın. Apple Silicon’da hazır imajlar için AMD64 emülasyonu gerekir.
+
+1. Docker Desktop’ı açın. Yerel ARM64 Terminal’de `uname -m` çıktısı `arm64` olmalı. Homebrew ile `brew install python@3.12 ffmpeg` çalıştırın. Python 3.11 de desteklenir.
+2. İki Terminal penceresinde de `compose.mps.yaml` dosyasının bulunduğu kaynak klasörüne geçin. Aynı veri klasörünü kullanan eski API’yi durdurun. Önceki Docker kurulumunu kapatmak için o kurulumun klasöründe `docker compose down` çalıştırın.
+3. İlk pencerede `DEVICE=mps ./scripts/start-mps.sh` çalıştırın. Bağımlılıklar kurulup API başlayınca pencereyi açık bırakın. Yerel API, Docker’dan bağlantı için tüm ağ arayüzlerinde 8000 portunu dinler. Güvenlik duvarında dış erişimi sınırlayın.
+4. İkinci pencerede `docker compose -f compose.mps.yaml up --build -d --wait` çalıştırın. Docker yalnızca arayüzü çalıştırır.
+5. [TAKİP’i açın](http://127.0.0.1:8080). [Durum ekranında](http://127.0.0.1:8080/api/health) `version: 1.3.1`, `hardware.device: mps` ve `hardware.ready: true` değerlerini kontrol edin. Güvendiğiniz bir `.pt` modeliyle kısa analiz yapın. Sonuçta kullanılan cihaz **MPS** olmalı.
+
+Durdurmak için analizlerin bitmesini bekleyin. İlk pencerede Ctrl+C, ikinci pencerede `docker compose -f compose.mps.yaml down` kullanın. Güncellemeden önce `data` klasörünü yedekleyin. Yeni kaynak sürümüyle 3–5. adımları tekrarlayın.
 
 ### Windows’ta ilk açılış
 
